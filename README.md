@@ -163,3 +163,51 @@ they occur.
   round-trip measurements.
 - Why residual error remains after synchronization (asymmetric delay).
 - Why periodic re-synchronization is necessary (ongoing drift).
+
+---
+
+## 9. Running the Simulator
+
+Requires Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+uv run clock-sync
+```
+
+The default run simulates four nodes over six simulated hours, synchronizing
+every thirty minutes, prints the terminal report, and writes the chart to
+`chart/drift.png`.
+
+| Flag | Default | Meaning |
+|------|---------|---------|
+| `--nodes` | `4` | number of client nodes |
+| `--duration` | `6h` | total simulated time |
+| `--sync-interval` | `30m` | time between synchronizations |
+| `--step` | `1s` | sampling resolution |
+| `--delay-min`, `--delay-max` | `20ms`, `120ms` | one-way delay bounds, sampled per direction |
+| `--server-processing` | `2ms` | server time between `T2` and `T3` |
+| `--seed` | `42` | random seed; the same seed replays a run exactly |
+| `--realtime`, `--speed` | off, `60` | pace the run instead of fast-forwarding; `--speed` is simulated seconds per real second |
+| `--chart`, `--no-chart` | `chart/drift.png` | where to write the chart, or skip it |
+
+Durations accept `ms`, `s`, `m` and `h` suffixes.
+
+```bash
+# three nodes, two simulated hours, a sync every ten minutes
+uv run clock-sync --nodes 3 --duration 2h --sync-interval 10m
+
+# watch six simulated hours in roughly six real minutes
+uv run clock-sync --realtime --speed 60 --no-chart
+
+# a harsher link: up to 200 ms each way
+uv run clock-sync --delay-min 5ms --delay-max 200ms
+
+# run the tests
+uv run pytest
+```
+
+What to look for in the output: the before-sync table shows each node's error
+at the moment of correction, the four timestamps show why the estimate has to
+be an estimate, and the after-sync table shows the error collapsing to the
+residual left by asymmetric delay — before drift reopens it in the next cycle.
