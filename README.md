@@ -1,0 +1,165 @@
+# Physical Clock Synchronization Simulator (NTP / Cristian's Algorithm)
+
+## 1. Overview
+
+This project is a **simulator** of physical clock synchronization in a
+distributed system. It models a small cluster of nodes, each running its own
+independent physical clock, and shows how those clocks disagree, how they can
+be brought back into agreement using **Cristian's Algorithm** (implemented with
+an **NTP-style four-timestamp exchange**), and why they inevitably drift apart
+again afterwards.
+
+The simulator runs entirely in a single process using **virtual time**, so
+several simulated hours of clock drift can be observed in a few seconds of
+real time. This makes the full behaviour — drift, synchronization, residual
+error, and re-drift — visible and demonstrable within a short demo.
+
+---
+
+## 2. Problem Being Modelled
+
+Physical clocks in real distributed systems are not perfect. Each clock has:
+
+- an **initial offset** — it starts at a different time from the reference;
+- a **drift rate** — it runs slightly fast or slow compared to a perfect clock.
+
+Because of this, even if two nodes are synchronized once, they will gradually
+disagree again. Periodic synchronization is therefore required. This project
+simulates exactly that cycle.
+
+---
+
+## 3. System Model
+
+### 3.1 Reference time server
+A single, perfect reference clock that represents the authoritative time
+source. The server also models a small **processing delay** between receiving
+a request and sending the reply (on the order of milliseconds).
+
+### 3.2 Client nodes
+Four simulated nodes, each with its own physical clock. A node's clock reading
+at any true time is determined by its initial offset and its drift rate. Each
+node can be asked for its current reading, and can have a correction applied
+to it.
+
+Illustrative parameters (may be tuned):
+
+| Node | Initial offset | Drift rate |
+|------|----------------|------------|
+| N1   | +4.0 s         | +800 ppm   |
+| N2   | −2.5 s         | −800 ppm   |
+| N3   | +7.0 s         | +1200 ppm  |
+| N4   | −1.0 s         | −600 ppm   |
+
+Drift rates are chosen in the hundreds of ppm so that drift is clearly visible
+within a few simulated hours.
+
+### 3.3 Network
+The link between a node and the server has a variable, simulated delay in both
+directions (forward and reverse). These delays are **independent and not
+necessarily equal**, which is what causes the synchronization to leave a small
+residual error.
+
+---
+
+## 4. Synchronization Algorithm
+
+Each synchronization is an **NTP-style four-timestamp exchange** between a
+client node and the reference server:
+
+- **T1** — client's clock reading when the request is sent
+- **T2** — server's clock reading when the request is received
+- **T3** — server's clock reading when the reply is sent
+- **T4** — client's clock reading when the reply is received
+
+From these, the client computes:
+
+- **Round-trip network delay:** `delay = (T4 − T1) − (T3 − T2)`
+- **Offset estimate (correction applied to the client):**
+  `offset = ((T2 − T1) + (T3 − T4)) / 2`
+
+The client then applies this offset to its clock. This is the same principle
+as Cristian's Algorithm — using the round-trip time and assuming symmetric
+delay — expressed in the four-timestamp form used by NTP.
+
+---
+
+## 5. Simulation Behaviour
+
+The simulation advances virtual time from 0 to a configurable total duration,
+synchronizing every node at a configurable interval.
+
+During the run it must demonstrate all of the following:
+
+1. **Initial disagreement** — before any synchronization, all four nodes
+   show different clock errors against the reference.
+2. **Synchronization in action** — at each sync event, the four-timestamp
+   exchange is performed for each node, and the correction applied.
+3. **Post-sync improvement** — immediately after a sync, all node errors drop
+   to near zero.
+4. **Residual error** — the small remaining error after each sync is caused
+   by asymmetric network delay and is explained, not hidden.
+5. **Re-drift** — between sync events, the errors grow again at each node's
+   own drift rate, showing that synchronization is not a one-time fix.
+6. **Multiple cycles** — at least two full sync cycles are shown so the
+   drift → sync → drift pattern is unambiguous.
+
+Configurable parameters include the total simulated duration, the interval
+between synchronizations, and the simulation time step.
+
+---
+
+## 6. Outputs
+
+### 6.1 Terminal output
+- A header describing the scenario and the node parameters.
+- A **before-sync table** at each sync event showing every node's local clock
+  and its error against the reference.
+- A **transaction detail** for the synchronization showing T1–T4, the measured
+  network delay, the computed offset, and the resulting error.
+- An **after-sync table** showing the corrected clock readings and errors.
+- A final summary of how many syncs were performed and each node's resulting
+  error.
+
+### 6.2 Drift chart
+A single chart plotting **clock error against simulated time** for all four
+nodes over the whole run, with:
+
+- one line per node;
+- a vertical marker at every sync event;
+- the visible "snap to near zero, then drift away again" pattern across
+  multiple cycles.
+
+This chart is the primary visual proof of the system's behaviour.
+
+### 6.3 Optional animation
+An animated version of the chart may also be produced, showing the lines
+drawing themselves as virtual time advances, with sync events highlighted as
+they occur.
+
+---
+
+## 7. Scope and Assumptions
+
+**In scope**
+- Simulation of multiple nodes with independent offsets and drift.
+- Cristian's Algorithm implemented via an NTP-style four-timestamp exchange.
+- Simulated network delay (asymmetric) and server processing delay.
+- Terminal reporting of before/after state and full transaction details.
+- A chart (and optionally an animation) of drift and synchronization over time.
+
+**Out of scope**
+- Real network communication or real distributed deployment.
+- Full NTP protocol (clock selection, stratum, authentication, discipline
+  loops, etc.).
+- Real-time operation; the system deliberately uses virtual time.
+
+---
+
+## 8. What the Project Demonstrates
+
+- Why physical clocks in a distributed system cannot be assumed to agree.
+- How Cristian's Algorithm / the NTP exchange estimates the correct time using
+  round-trip measurements.
+- Why residual error remains after synchronization (asymmetric delay).
+- Why periodic re-synchronization is necessary (ongoing drift).
