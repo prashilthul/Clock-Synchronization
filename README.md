@@ -82,6 +82,17 @@ The client then applies this offset to its clock. This is the same principle
 as Cristian's Algorithm — using the round-trip time and assuming symmetric
 delay — expressed in the four-timestamp form used by NTP.
 
+![Four-timestamp exchange, using the real values from the first synchronization](diagrams/exchange.png)
+
+*One synchronization of N1 in the default run: T1–T4 as the two clocks read
+them, the estimate they produce, and the residual left behind because the two
+directions of the link took 83 ms and 21 ms.*
+
+The client never sees `d_fwd`, `d_rev` or the server's processing time — only
+the four readings. When the two directions differ, the correction leaves
+`(d_fwd − d_rev) / 2` behind, and the simulator reports that residual rather
+than pretending the clocks are now perfect.
+
 ---
 
 ## 5. Simulation Behaviour
@@ -115,20 +126,21 @@ between synchronizations, and the simulation time step.
 - A header describing the scenario and the node parameters.
 - A **before-sync table** at each sync event showing every node's local clock
   and its error against the reference.
-- A **transaction detail** for the synchronization showing T1–T4, the measured
-  network delay, the computed offset, and the resulting error.
+- The **four timestamps** of each exchange (T1–T4), in a table separate from
+  the **estimate** it produced: round-trip delay, offset applied and residual.
 - An **after-sync table** showing the corrected clock readings and errors.
 - A final summary of how many syncs were performed and each node's resulting
   error.
 
 ### 6.2 Drift chart
-A single chart plotting **clock error against simulated time** for all four
-nodes over the whole run, with:
+A chart of **clock error against simulated time** over the whole run with one
+row per node and a shared time axis, so each node's behaviour stays readable
+instead of four lines competing for one vertical scale. Each row shows:
 
-- one line per node;
-- a vertical marker at every sync event;
+- the node's error in seconds, starting from its initial offset;
+- a light grey vertical line at every sync event, aligned across all rows;
 - the visible "snap to near zero, then drift away again" pattern across
-  multiple cycles.
+  multiple cycles, sloping at that node's own drift rate.
 
 This chart is the primary visual proof of the system's behaviour.
 
@@ -166,9 +178,42 @@ they occur.
 
 ---
 
-## 9. Running the Simulator
+## 9. Architecture
 
-Requires Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
+The simulator is one Python package, `src/clock_sync/`, with no sockets and no
+threads. `simulation.py` owns the virtual-time loop and advances the model
+(`clock.py` for offset and drift, `network.py` for seeded per-direction delays,
+`server.py` for the perfect reference clock); `ntp.py` performs a single
+four-timestamp exchange and returns the estimate. `report.py` and `chart.py`
+render a finished run, `config.py` holds the node fleet and run parameters, and
+`cli.py` wires everything to the command line.
+
+![Component architecture](diagrams/architecture.png)
+
+The Mermaid sources are in `diagrams/*.mmd`, with PNG and SVG renders beside
+them. To regenerate after editing a source:
+
+```bash
+npx @mermaid-js/mermaid-cli -i diagrams/architecture.mmd -o diagrams/architecture.png --size 2000 -s 2
+```
+
+---
+
+## 10. Running the Simulator
+
+### Dependencies
+
+- Python 3.12 or newer (pinned in `.python-version`)
+- [uv](https://docs.astral.sh/uv/) to create the environment and install the package
+- Runtime: `rich` for the terminal output and `matplotlib` for the chart
+- Development: `pytest` for the tests
+
+All four are declared in `pyproject.toml` and pinned in `uv.lock`; `uv sync`
+creates `.venv`, installs the package in editable mode and installs them.
+
+### Commands
+
+From the project root:
 
 ```bash
 uv sync

@@ -1,0 +1,23 @@
+%%{init: {"sequence": {"mirrorActors": false}}}%%
+sequenceDiagram
+    autonumber
+    participant C as Client node N1<br/>offset +4.0 s, drift +800 ppm
+    participant NW as Network
+    participant S as Reference server<br/>perfect clock, processing 2 ms
+
+    Note over C: true time t1 = 00:30:00.000<br/>client error = 4.0 + 0.0008 * 1800 = 5.440 s
+    Note over C: T1 = 00:30:05.440 (client clock, request sent)
+    C->>NW: time request
+    NW->>S: + forward delay d_fwd = 83 ms
+    Note over S: T2 = 00:30:00.083 (server clock, request received)
+    S->>S: processing delay p = 2 ms
+    Note over S: T3 = 00:30:00.085 (server clock, reply sent)
+    S->>NW: reply
+    NW->>C: + reverse delay d_rev = 21 ms
+    Note over C: T4 = 00:30:05.548 (client clock, reply received)
+
+    Note over C: delay = (T4 - T1) - (T3 - T2) = 106.5 ms<br/>offset = ((T2 - T1) + (T3 - T4)) / 2 = -5409.3 ms<br/>client clock += offset
+
+    Note over C,S: client cannot see d_fwd or d_rev, only the four readings.<br/>since 83 ms is not 21 ms, the correction leaves +30.8 ms behind:<br/>residual = (d_fwd - d_rev) / 2
+
+    Note over C: next sync, 30 simulated minutes later<br/>error is back to +1470.7 ms, growing at 800 ppm

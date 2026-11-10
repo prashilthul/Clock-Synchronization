@@ -1,0 +1,24 @@
+flowchart LR
+    subgraph CLILAYER["Command line"]
+        CLI["cli.py<br/>arguments, durations, seed,<br/>realtime pacing"] --> CFG["config.py<br/>SimConfig, node fleet"]
+    end
+
+    subgraph ENGINE["Virtual-time engine"]
+        LOOP["simulation.py<br/>tick k = 0 .. duration/step<br/>sample, then sync due, then hook"] --> EV["SyncEvent k<br/>before / T1..T4 / offset /<br/>residual / after"]
+    end
+
+    subgraph MODEL["Model"]
+        NODE["node.py<br/>ClientNode"] --> CLK["clock.py<br/>C(t) = t + offset + drift*t<br/>step moves offset only"]
+        NODE --> NTP["ntp.py<br/>delay = (T4-T1) - (T3-T2)<br/>offset = ((T2-T1)+(T3-T4))/2"]
+        NTP --> SRV["server.py<br/>perfect clock, 2 ms processing"]
+        NTP --> NET["network.py<br/>seeded delays<br/>d_fwd, d_rev independent"]
+    end
+
+    subgraph OUTPUT["Output"]
+        REP["report.py<br/>rich tables"]
+        CHT["chart.py<br/>PNG, one row per node"]
+    end
+
+    CLILAYER --> ENGINE
+    ENGINE --> MODEL
+    ENGINE --> OUTPUT
