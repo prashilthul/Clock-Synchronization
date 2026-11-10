@@ -12,6 +12,9 @@ dependencies = [
     "rich>=13.7",
 ]
 
+[project.scripts]
+clock-sync = "clock_sync.cli:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
