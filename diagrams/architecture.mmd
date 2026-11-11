@@ -1,24 +1,31 @@
+
 flowchart LR
-    subgraph CLILAYER["Command line"]
-        CLI["cli.py<br/>arguments, durations, seed,<br/>realtime pacing"] --> CFG["config.py<br/>SimConfig, node fleet"]
-    end
+    C1["Client 1<br/>Local Clock"]
+    C2["Client 2<br/>Local Clock"]
+    C3["Client 3<br/>Local Clock"]
 
-    subgraph ENGINE["Virtual-time engine"]
-        LOOP["simulation.py<br/>tick k = 0 .. duration/step<br/>sample, then sync due, then hook"] --> EV["SyncEvent k<br/>before / T1..T4 / offset /<br/>residual / after"]
-    end
+    N["Network<br/>Delay"]
 
-    subgraph MODEL["Model"]
-        NODE["node.py<br/>ClientNode"] --> CLK["clock.py<br/>C(t) = t + offset + drift*t<br/>step moves offset only"]
-        NODE --> NTP["ntp.py<br/>delay = (T4-T1) - (T3-T2)<br/>offset = ((T2-T1)+(T3-T4))/2"]
-        NTP --> SRV["server.py<br/>perfect clock, 2 ms processing"]
-        NTP --> NET["network.py<br/>seeded delays<br/>d_fwd, d_rev independent"]
-    end
+    S["Time Server<br/>Reference Clock"]
 
-    subgraph OUTPUT["Output"]
-        REP["report.py<br/>rich tables"]
-        CHT["chart.py<br/>PNG, one row per node"]
-    end
+    R["Clock Comparison<br/>Before / After Sync"]
 
-    CLILAYER --> ENGINE
-    ENGINE --> MODEL
-    ENGINE --> OUTPUT
+    C1 <--> N
+    C2 <--> N
+    C3 <--> N
+
+    N <--> S
+
+    C1 --> R
+    C2 --> R
+    C3 --> R
+
+    classDef client fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef network fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef server fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef result fill:#f3e8ff,stroke:#9333ea,color:#581c87
+
+    class C1,C2,C3 client
+    class N network
+    class S server
+    class R result

@@ -82,11 +82,11 @@ The client then applies this offset to its clock. This is the same principle
 as Cristian's Algorithm — using the round-trip time and assuming symmetric
 delay — expressed in the four-timestamp form used by NTP.
 
-![Four-timestamp exchange, using the real values from the first synchronization](diagrams/exchange.png)
+![Four-timestamp exchange](diagrams/exchange.png)
 
-*One synchronization of N1 in the default run: T1–T4 as the two clocks read
-them, the estimate they produce, and the residual left behind because the two
-directions of the link took 83 ms and 21 ms.*
+*One synchronization: the client stamps T1, the server stamps T2 on arrival and
+T3 on reply, and the client stamps T4 when the answer lands. Those four numbers
+are everything the client gets to know.*
 
 The client never sees `d_fwd`, `d_rev` or the server's processing time — only
 the four readings. When the two directions differ, the correction leaves
@@ -189,6 +189,10 @@ render a finished run, `config.py` holds the node fleet and run parameters, and
 `cli.py` wires everything to the command line.
 
 ![Component architecture](diagrams/architecture.png)
+
+*Three clients share one lossy network and one reference server; every
+synchronization is a two-way exchange, and the resulting error is recorded
+before and after the correction so the improvement is visible.*
 
 The Mermaid sources are in `diagrams/*.mmd`, with PNG and SVG renders beside
 them. To regenerate after editing a source:
