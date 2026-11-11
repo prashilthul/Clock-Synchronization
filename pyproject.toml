@@ -1,17 +1,32 @@
 [project]
 name = "Clock-Synchronization"
 version = "0.1.0"
-description = "A Simple Physical Clock Synchronization Simulator"
+description = "A physical clock synchronization simulator using Cristian's algorithm with NTP four-timestamp exchanges"
 readme = "README.md"
 authors = [
     { name = "prashilthul", email = "prashil1411@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "matplotlib>=3.8",
+    "rich>=13.7",
+]
 
 [project.scripts]
-main = "clock-sync:main"
+clock-sync = "clock_sync.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "clock_sync"
+module-root = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

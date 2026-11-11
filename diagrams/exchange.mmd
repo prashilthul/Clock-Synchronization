@@ -1,0 +1,20 @@
+
+sequenceDiagram
+    autonumber
+    participant C as Client Node
+    participant N as Network
+    participant S as Time Server
+
+    Note over C: Record request time T1
+    C->>N: Request server time
+    Note over N: Forward delay (d1)
+    N->>S: Request received at T2
+    Note over S: Processing time (p)
+    S->>N: Server timestamp T3
+    Note over N: Return delay (d2)
+    N->>C: Response received at T4
+
+    Note over C: Calculate round-trip delay
+    Note over C: RTT = (T4-T1) - (T3-T2)
+    Note over C: Estimated offset = ((T2-T1)+(T3-T4))/2
+    Note over C: Adjust local clock

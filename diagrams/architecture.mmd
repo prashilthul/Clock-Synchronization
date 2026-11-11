@@ -1,0 +1,31 @@
+
+flowchart LR
+    C1["Client 1<br/>Local Clock"]
+    C2["Client 2<br/>Local Clock"]
+    C3["Client 3<br/>Local Clock"]
+
+    N["Network<br/>Delay"]
+
+    S["Time Server<br/>Reference Clock"]
+
+    R["Clock Comparison<br/>Before / After Sync"]
+
+    C1 <--> N
+    C2 <--> N
+    C3 <--> N
+
+    N <--> S
+
+    C1 --> R
+    C2 --> R
+    C3 --> R
+
+    classDef client fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef network fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef server fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef result fill:#f3e8ff,stroke:#9333ea,color:#581c87
+
+    class C1,C2,C3 client
+    class N network
+    class S server
+    class R result
