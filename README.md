@@ -82,7 +82,7 @@ The client then applies this offset to its clock. This is the same principle
 as Cristian's Algorithm — using the round-trip time and assuming symmetric
 delay — expressed in the four-timestamp form used by NTP.
 
-![Four-timestamp exchange](diagrams/exchange.png)
+![Four-timestamp exchange](diagrams/sq.png)
 
 *One synchronization: the client stamps T1, the server stamps T2 on arrival and
 T3 on reply, and the client stamps T4 when the answer lands. Those four numbers
@@ -188,18 +188,11 @@ four-timestamp exchange and returns the estimate. `report.py` and `chart.py`
 render a finished run, `config.py` holds the node fleet and run parameters, and
 `cli.py` wires everything to the command line.
 
-![Component architecture](diagrams/architecture.png)
+![Component architecture](diagrams/ar.png)
 
 *Three clients share one lossy network and one reference server; every
 synchronization is a two-way exchange, and the resulting error is recorded
 before and after the correction so the improvement is visible.*
-
-The Mermaid sources are in `diagrams/*.mmd`, with PNG and SVG renders beside
-them. To regenerate after editing a source:
-
-```bash
-npx @mermaid-js/mermaid-cli -i diagrams/architecture.mmd -o diagrams/architecture.png --size 2000 -s 2
-```
 
 ---
 
